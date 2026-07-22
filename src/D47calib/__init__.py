@@ -522,16 +522,8 @@ class D47calib(_ogls.InverseTPolynomial):
 					J[k, Np+k] = self._D47_from_T_deriv(_T[k])
 
 			if error_from in ['calib', 'both']:
-
 				for k in range(Np):
-				
-					p1 = {_: self.bfp[_] for _ in self.bfp}
-					p1[f'a{self.degrees[k]}'] += 0.001 * self.bfp_CM[k,k]**.5
-
-					p2 = {_: self.bfp[_] for _ in self.bfp}
-					p2[f'a{self.degrees[k]}'] -= 0.001 * self.bfp_CM[k,k]**.5
-
-					J[:, k] = (self.model_fun(p1, (_T+273.15)**-1) - self.model_fun(p2, (_T+273.15)**-1)) / (0.002 * self.bfp_CM[k,k]**.5)
+					J[:, k] = (_T+273.15)**(-k)
 
 			### Error propagation:
 			CM_D47 = J @ CM @ J.T
