@@ -490,8 +490,16 @@ class D47calib(_ogls.InverseTPolynomial):
 
 		if T is not None:
 
-			type_of_T = type(T)
+			if isinstance(T, _np.ndarray):
+				type_of_T = _np.array
+			elif isinstance(T, list):
+				type_of_T = lambda x: [float(_) for _ in x]
+			else:
+				type_of_T = type(T)
+
 			_T = _np.asarray(T)
+			if _T.ndim == 0:
+				_T = _np.expand_dims(_T, 0)
 
 			D47 = self._D47_from_T(_T)
 			N = D47.size
@@ -545,9 +553,9 @@ class D47calib(_ogls.InverseTPolynomial):
 					CM_D47 = CM_D47_T + CM_D47_calib
 
 			if return_covar:
-				return D47, CM_D47
+				return type_of_T(D47), CM_D47
 			else:
-				return D47, float(_np.diag(CM_D47)**.5) if D47.ndim == 0 else _np.diag(CM_D47)**.5
+				return type_of_T(D47), type_of_T(_np.diag(CM_D47)**.5)
 
 		if D47 is not None:
 
