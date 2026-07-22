@@ -1,14 +1,11 @@
-[build-system]
-requires = ["flit_core >=3.2,<4"]
-build-backend = "flit_core.buildapi"
-
 [project]
 name = "D47calib"
 authors = [{name = "Mathieu Daëron", email = "daeron@lsce.ipsl.fr"}]
 readme = "readme.md"
 license = "MIT"
 classifiers = ["License :: OSI Approved :: MIT License"]
-dynamic = ["version", "description"]
+version = "1.4.2"
+description = "Generate, combine, display and apply Δ47 calibrations"
 requires-python = ">=3.12"
 dependencies = [
 	"ogls>=1.0.1,<2",
@@ -29,3 +26,10 @@ dev = [
     "pdoc>=15.0.1",
     "xlrd==1.2.0",
 ]
+
+[build-system]
+requires = ["uv_build>=0.9.0,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "D47crunch"
