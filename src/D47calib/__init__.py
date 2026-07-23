@@ -522,7 +522,7 @@ class D47calib(_ogls.InverseTPolynomial):
 
 				### Covariance matrix of (*T):
 				CM_T = _np.zeros((N, N))
-				if error_from in ['sT', 'both'] and sT is not None:
+				if sT is not None:
 					_sT = _np.asarray(sT)
 					match _sT.ndim:
 						case 0:
@@ -557,64 +557,77 @@ class D47calib(_ogls.InverseTPolynomial):
 			else:
 				return type_of_T(D47), type_of_T(_np.diag(CM_D47)**.5)
 
+		# new
 		if D47 is not None:
 
-			T = self._T_from_D47(D47)
-			Np = len(self.degrees)
-			N = T.size
+			if isinstance(D47, _np.ndarray):
+				type_of_D47 = _np.array
+			elif isinstance(D47, list):
+				type_of_D47 = lambda x: [float(_) for _ in x]
+			else:
+				type_of_D47 = type(D47)
 
-			### Compute covariance matrix of (*bfp, *T):
-			CM = _np.zeros((Np+N, Np+N))
-
-			if error_from in ['calib', 'both']:
-				CM[:Np, :Np] = self.bfp_CM[:,:]
-
-			if (sD47 is not None) and error_from in ['sD47', 'both']:
-				_sD47 = _np.asarray(sD47)
-				if _sD47.ndim == 0:
-					for k in range(N):
-						CM[Np+k, Np+k] = _sD47**2
-				elif _sD47.ndim == 1:
-					for k in range(N):
-						CM[Np+k, Np+k] = _sD47[k]**2
-				elif _sD47.ndim == 2:
-					CM[-N:, -N:] = _sD47[:,:]
-
-			### Compute Jacobian of T(D47) relative to (*bfp, *D47):
 			_D47 = _np.asarray(D47)
 			if _D47.ndim == 0:
 				_D47 = _np.expand_dims(_D47, 0)
-			J = _np.zeros((N, Np+N))
-			if (sD47 is not None) and error_from in ['sD47', 'both']:
-				for k in range(N):
-					J[k, Np+k] = self._T_from_D47_deriv(_D47[k])
+
+			T = self._T_from_D47(_D47)
+			N = T.size
+			Np = len(self.degrees)
+
 			if error_from in ['calib', 'both']:
 
-				xi = _np.linspace(0,200**-1,1001)[1:]
-				for k in range(Np):
+				### Covariance matrix of (*bfp):
+				CM_calib = self.bfp_CM
 
-					if self.bfp_CM[k,k]:
-						_epsilon_ = self.bfp_CM[k,k]**.5
-					else:
-						_epsilon_ = 1e-6
+				### Jacobian matrix of T(D47) relative to (*bfp):
+				J_calib = _np.zeros((N, Np))
+				for j,k in enumerate(self.degrees):
+					df_over_dbfpj = (T+273.15)**(-k)
+					df_over_dT = self._D47_from_T_deriv(T)
+					J_calib[:,j] = df_over_dbfpj / df_over_dT
 
-					p1 = {_: self.bfp[_] for _ in self.bfp}
-					p1[f'a{self.degrees[k]}'] += 0.001 * _epsilon_
-					T_from_D47_p1 = _interp1d(self.model_fun(p1, xi), xi**-1 - 273.15)
+				### Error propagation:
+				CM_T_calib = J_calib @ CM_calib @ J_calib.T
 
-					p2 = {_: self.bfp[_] for _ in self.bfp}
-					p2[f'a{self.degrees[k]}'] -= 0.001 * _epsilon_
-					T_from_D47_p2 = _interp1d(self.model_fun(p2, xi), xi**-1 - 273.15)
+			if error_from in ['sD47', 'both']:
 
-					J[:, k] = (T_from_D47_p1(_D47) - T_from_D47_p2(_D47)) / (0.002 * _epsilon_)
+				### Covariance matrix of (*D47):
+				CM_D47 = _np.zeros((N, N))
+				if sD47 is not None:
+					_sD47 = _np.asarray(sD47)
+					match _sD47.ndim:
+						case 0:
+							CM_D47 = _np.eye(N) * _sD47**2
+						case 1:
+							if _sD47.size != N:
+								raise ValueError(f'sD47 has a size of {_sD47.size} but this does not match the size of D47 ({N}).')
+							CM_D47 = _np.diag(_sD47**2)
+						case 2:
+							if _sD47.shape != (N, N):
+								raise ValueError(f'sD47 has a shape of {_sD47.shape} but this does not match the size of D47 ({N}).')
+							CM_D47 = _sD47
 
-			### Error propagation:
-			CM_T = J @ CM @ J.T
+				### Jacobian matrix of T(D47) relative to (*D47):
+				J_D47 = _np.zeros((N, N))
+				for k in range(N):
+					J_D47[k,k] = self._T_from_D47_deriv(_D47[k])
+
+				### Error propagation:
+				CM_T_D47 = J_D47 @ CM_D47 @ J_D47.T
+
+			match error_from:
+				case 'sD47':
+					CM_T = CM_T_D47
+				case 'calib':
+					CM_T = CM_T_calib
+				case 'both':
+					CM_T = CM_T_D47 + CM_T_calib
 
 			if return_covar:
-				return T, CM_T
+				return type_of_D47(T), CM_T
 			else:
-				return T, CM_T[0,0]**.5 if T.ndim == 0 else _np.diag(CM_T)**.5
+				return type_of_D47(T), type_of_D47(_np.diag(CM_T)**.5)
 
 
 	def plot_T47_errors(
