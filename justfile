@@ -43,3 +43,7 @@ doc:
 
 metadata:
 	@uv run build-metadata.py
+
+publish:
+	uv build && uv publish
+
