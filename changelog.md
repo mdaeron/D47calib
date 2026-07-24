@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.3
+*Released on 2026-07-24*
+
+### Improvement
+* Re-implement `D47calib.T47()` to use algebraic computation of Jacobians instead of numerical derivation, avoiding small rounding errors, particularly at high T.
+
 ## v1.4.2
 *Released on 2025-12-20*
 

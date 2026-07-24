@@ -17,13 +17,7 @@ Python code or by using a simple command-line interface (e.g., `D47calib input.c
 * * *
 """
 
-__author__    = 'Mathieu Daëron'
-__contact__   = 'daeron@lsce.ipsl.fr'
-__copyright__ = 'Copyright (c) 2025 Mathieu Daëron'
-__license__   = 'MIT License - https://opensource.org/licenses/MIT'
-__date__      = '2025-12-20'
-__version__   = '1.4.2'
-
+from ._metadata import *
 
 import typer
 import typer.rich_utils

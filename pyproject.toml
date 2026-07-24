@@ -4,7 +4,7 @@ authors = [{name = "Mathieu Daëron", email = "daeron@lsce.ipsl.fr"}]
 readme = "readme.md"
 license = "MIT"
 classifiers = ["License :: OSI Approved :: MIT License"]
-version = "1.4.2"
+version = "1.4.3"
 description = "Generate, combine, display and apply Δ47 calibrations"
 requires-python = ">=3.12"
 dependencies = [
@@ -22,7 +22,7 @@ D47calib = "D47calib:__cli"
 
 [dependency-groups]
 dev = [
-    "d47crunch>=2.4.2",
+    "D47crunch>=2.4.2",
     "pdoc>=15.0.1",
     "xlrd==1.2.0",
 ]
